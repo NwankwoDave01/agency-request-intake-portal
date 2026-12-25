@@ -1,0 +1,465 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidInviteCode(code) {
+      return code is string && code.size() >= 6 && code.size() <= 24 && code.matches('^[A-Z0-9\\-]+$');
+    }
+
+    function isOwnerUid(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'daveawesome001@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isCompanyMember(companyId) {
+      return isSignedIn()
+        && isValidId(companyId)
+        && exists(/databases/$(database)/documents/companies/$(companyId)/members/$(request.auth.uid));
+    }
+
+    function isCompanyOwner(companyId) {
+      return isSignedIn()
+        && isValidId(companyId)
+        && exists(/databases/$(database)/documents/companies/$(companyId))
+        && get(/databases/$(database)/documents/companies/$(companyId)).data.ownerId == request.auth.uid;
+    }
+
+    function isCompanyOwnerAfter(companyId) {
+      return isSignedIn()
+        && isValidId(companyId)
+        && existsAfter(/databases/$(database)/documents/companies/$(companyId))
+        && getAfter(/databases/$(database)/documents/companies/$(companyId)).data.ownerId == request.auth.uid;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidAdminRecord(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'addedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'addedBy', 'createdAt'])
+        && data.uid is string && data.uid == uid && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.addedBy is string && data.addedBy == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCompany(data) {
+      return data.keys().hasAll(['name', 'plan', 'ownerId', 'inviteCode', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'plan', 'ownerId', 'inviteCode', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.plan in ['Retainer', 'Growth', 'Enterprise', 'Trial']
+        && data.ownerId is string && isValidId(data.ownerId)
+        && isValidInviteCode(data.inviteCode)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCompanyMember(data, companyId, uid) {
+      return data.keys().hasAll(['uid', 'companyId', 'displayName', 'role', 'joinedAt'])
+        && data.keys().hasOnly(['uid', 'companyId', 'displayName', 'email', 'role', 'inviteCode', 'joinedAt'])
+        && data.uid is string && data.uid == uid && isValidId(data.uid)
+        && data.companyId is string && data.companyId == companyId && isValidId(data.companyId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && (!('email' in data) || (data.email is string && data.email.size() <= 254))
+        && (!('inviteCode' in data) || isValidInviteCode(data.inviteCode))
+        && data.role in ['owner', 'member']
+        && data.joinedAt is timestamp;
+    }
+
+    function isValidCompanyInvite(data, code) {
+      return data.keys().hasAll(['code', 'companyId', 'companyName', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly(['code', 'companyId', 'companyName', 'createdBy', 'createdAt'])
+        && isValidInviteCode(data.code) && data.code == code
+        && data.companyId is string && isValidId(data.companyId)
+        && data.companyName is string && data.companyName.size() >= 2 && data.companyName.size() <= 100
+        && data.createdBy is string && data.createdBy == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'photoURL',
+          'companyId', 'companyName', 'companyRole',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && (!('email' in data) || (data.email is string && data.email.size() <= 254))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && (!('companyId' in data) || data.companyId == null || isValidId(data.companyId))
+        && (!('companyName' in data) || data.companyName == null || (data.companyName is string && data.companyName.size() <= 100))
+        && (!('companyRole' in data) || data.companyRole == null || data.companyRole in ['owner', 'member'])
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRequest(data) {
+      return data.keys().hasAll([
+          'id', 'companyId', 'companyName', 'ownerId', 'title',
+          'category', 'priority', 'status', 'createdLabel',
+          'updatedLabel', 'dueDate', 'estimatedHours', 'summary',
+          'deliverables', 'links', 'attachments', 'activityCount',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'companyId', 'companyName', 'ownerId', 'title',
+          'category', 'priority', 'status', 'assigneeId',
+          'createdLabel', 'updatedLabel', 'dueDate', 'estimatedHours',
+          'summary', 'deliverables', 'links', 'attachments',
+          'activityCount', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && isValidId(data.id)
+        && data.companyId is string && isValidId(data.companyId)
+        && data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 100
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 160
+        && data.category in ['Design', 'Dev', 'Strategy', 'Ops']
+        && data.priority in ['low', 'normal', 'urgent']
+        && data.status in ['new', 'progress', 'review', 'done']
+        && (!('assigneeId' in data) || data.assigneeId == null || (data.assigneeId is string && data.assigneeId.size() <= 64))
+        && data.createdLabel is string && data.createdLabel.size() <= 40
+        && data.updatedLabel is string && data.updatedLabel.size() <= 40
+        && data.dueDate is string && data.dueDate.size() <= 40
+        && data.estimatedHours is number && data.estimatedHours >= 0 && data.estimatedHours <= 500
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 4000
+        && data.deliverables is list && data.deliverables.size() <= 25
+        && (data.deliverables.size() == 0 || data.deliverables[0] is map)
+        && data.links is list && data.links.size() <= 15
+        && (data.links.size() == 0 || data.links[0] is map)
+        && data.attachments is list && data.attachments.size() <= 15
+        && (data.attachments.size() == 0 || data.attachments[0] is map)
+        && data.activityCount is number && data.activityCount >= 0 && data.activityCount <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActivity(data) {
+      return data.keys().hasAll([
+          'authorId', 'ownerId', 'companyId', 'authorName',
+          'authorInitials', 'authorRole', 'avatarTone',
+          'timestampLabel', 'type', 'message', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'authorId', 'ownerId', 'companyId', 'authorName',
+          'authorInitials', 'authorRole', 'avatarTone',
+          'timestampLabel', 'type', 'message', 'createdAt'
+        ])
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.companyId is string && isValidId(data.companyId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 100
+        && data.authorInitials is string && data.authorInitials.size() >= 1 && data.authorInitials.size() <= 4
+        && data.authorRole in ['Client', 'Agency', 'System']
+        && data.avatarTone in ['primary', 'new', 'review', 'done', 'subtle']
+        && data.timestampLabel is string && data.timestampLabel.size() <= 60
+        && data.type in ['comment', 'status', 'approval', 'revision', 'created', 'assignment']
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 2000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidChatThread(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'rolePreset', 'model',
+          'messageCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'rolePreset', 'model',
+          'messageCount', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.rolePreset in ['strategist', 'triage', 'comms']
+        && data.model in ['gemini-helium', 'gemini-3.5-flash-lite']
+        && data.messageCount is number && data.messageCount >= 0 && data.messageCount <= 5000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['ownerId', 'role', 'content', 'model', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'role', 'content', 'model', 'createdAt'])
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.role in ['user', 'assistant']
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 16000
+        && data.model in ['gemini-helium', 'gemini-3.5-flash-lite']
+        && data.createdAt is timestamp;
+    }
+
+    // --- Master Gate Helpers ---
+    function canAccessRequestParent(requestId) {
+      return exists(/databases/$(database)/documents/requests/$(requestId)) && (
+        isAdmin()
+        || isCompanyMember(get(/databases/$(database)/documents/requests/$(requestId)).data.companyId)
+      );
+    }
+
+    function canCreateActivityForParent(requestId, companyId) {
+      return existsAfter(/databases/$(database)/documents/requests/$(requestId))
+        && getAfter(/databases/$(database)/documents/requests/$(requestId)).data.companyId == companyId
+        && (isAdmin() || isCompanyMember(companyId));
+    }
+
+    function ownsChat(chatId) {
+      return exists(/databases/$(database)/documents/chats/$(chatId))
+        && get(/databases/$(database)/documents/chats/$(chatId)).data.ownerId == request.auth.uid;
+    }
+
+    function validInviteMatches(code, companyId) {
+      return isValidInviteCode(code)
+        && exists(/databases/$(database)/documents/companyInvites/$(code))
+        && get(/databases/$(database)/documents/companyInvites/$(code)).data.companyId == companyId;
+    }
+
+    // --- Super Admins ---
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwnerUid(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(uid)
+        && isValidAdminRecord(incoming(), uid)
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(uid) && uid != request.auth.uid;
+    }
+
+    // --- Company Invites (Exact Get Only, Never Listable) ---
+    match /companyInvites/{inviteCode} {
+      allow get: if isValidInviteCode(inviteCode) && isVerifiedUser();
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidInviteCode(inviteCode)
+        && isValidCompanyInvite(incoming(), inviteCode)
+        && incoming().createdAt == request.time
+        && (isAdmin() || isCompanyOwnerAfter(incoming().companyId));
+      allow update: if false;
+      allow delete: if isVerifiedUser()
+        && isValidInviteCode(inviteCode)
+        && (isAdmin() || isCompanyOwner(existing().companyId));
+    }
+
+    // --- Companies & Team Members ---
+    match /companies/{companyId} {
+      allow get: if isValidId(companyId) && (isAdmin() || isCompanyMember(companyId) || isCompanyOwner(companyId));
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(companyId)
+        && isValidCompany(incoming())
+        && (incoming().ownerId == request.auth.uid || isAdmin())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(companyId)
+        && isValidCompany(incoming())
+        && (isAdmin() || isCompanyOwner(companyId))
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'plan', 'inviteCode', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(companyId);
+
+      match /members/{uid} {
+        allow get: if isValidId(companyId)
+          && isValidId(uid)
+          && (isAdmin() || isCompanyMember(companyId) || isOwnerUid(uid));
+        allow list: if isAdmin() || isCompanyMember(companyId);
+        allow create: if isVerifiedUser()
+          && isValidId(companyId)
+          && isValidId(uid)
+          && isValidCompanyMember(incoming(), companyId, uid)
+          && incoming().joinedAt == request.time
+          && (
+            (isOwnerUid(uid) && incoming().role == 'owner' && isCompanyOwnerAfter(companyId))
+            || (isOwnerUid(uid) && incoming().role == 'member' && ('inviteCode' in incoming()) && validInviteMatches(incoming().inviteCode, companyId))
+            || isAdmin()
+          );
+        allow update: if false;
+        allow delete: if isVerifiedUser()
+          && isValidId(companyId)
+          && isValidId(uid)
+          && (isAdmin() || (isCompanyOwner(companyId) && uid != request.auth.uid) || (isOwnerUid(uid) && existing().role != 'owner'));
+      }
+    }
+
+    // --- Users (Private PII Profile) ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwnerUid(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwnerUid(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && (isOwnerUid(userId) || isAdmin())
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'photoURL',
+          'companyId', 'companyName', 'companyRole',
+          'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwnerUid(userId);
+    }
+
+    // --- Company-Scoped Requests ---
+    match /requests/{requestId} {
+      allow get: if isValidId(requestId) && isSignedIn() && (
+        isAdmin() || isCompanyMember(existing().companyId)
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() || isCompanyMember(existing().companyId)
+      );
+      allow create: if isVerifiedUser()
+        && isValidId(requestId)
+        && isValidRequest(incoming())
+        && incoming().ownerId == request.auth.uid
+        && (isAdmin() || isCompanyMember(incoming().companyId))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(requestId)
+        && isValidRequest(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().companyId == existing().companyId
+        && incoming().companyName == existing().companyName
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            isCompanyMember(existing().companyId) && (
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'status', 'updatedLabel', 'updatedAt', 'activityCount', 'deliverables'
+              ])
+              || incoming().diff(existing()).affectedKeys().hasOnly([
+                'priority', 'updatedLabel', 'updatedAt'
+              ])
+              || incoming().diff(existing()).affectedKeys().hasOnly([
+                'category', 'updatedLabel', 'updatedAt'
+              ])
+              || incoming().diff(existing()).affectedKeys().hasOnly([
+                'deliverables', 'updatedLabel', 'updatedAt'
+              ])
+              || incoming().diff(existing()).affectedKeys().hasOnly([
+                'activityCount', 'updatedLabel', 'updatedAt'
+              ])
+              || incoming().diff(existing()).affectedKeys().hasOnly([
+                'assigneeId', 'updatedLabel', 'updatedAt', 'activityCount'
+              ])
+            )
+          )
+        );
+      allow delete: if isVerifiedUser()
+        && isValidId(requestId)
+        && (isAdmin() || existing().ownerId == request.auth.uid);
+
+      // --- Activity Subcollection (Master Gate) ---
+      match /activity/{activityId} {
+        allow get: if isValidId(requestId)
+          && isValidId(activityId)
+          && isSignedIn()
+          && canAccessRequestParent(requestId);
+        allow list: if isSignedIn() && canAccessRequestParent(requestId);
+        allow create: if isVerifiedUser()
+          && isValidId(requestId)
+          && isValidId(activityId)
+          && isValidActivity(incoming())
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && canCreateActivityForParent(requestId, incoming().companyId);
+        allow update: if false;
+        allow delete: if isVerifiedUser()
+          && isValidId(requestId)
+          && isValidId(activityId)
+          && (isAdmin() || existing().ownerId == request.auth.uid);
+      }
+    }
+
+    // --- Personal Gemini Multi-Turn Chat Threads (Strictly Owner-Only) ---
+    match /chats/{chatId} {
+      allow get: if isValidId(chatId) && isSignedIn() && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(chatId)
+        && isValidChatThread(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(chatId)
+        && isValidChatThread(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['rolePreset', 'model', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['messageCount', 'title', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['messageCount', 'updatedAt'])
+        );
+      allow delete: if isVerifiedUser()
+        && isValidId(chatId)
+        && existing().ownerId == request.auth.uid;
+
+      match /messages/{messageId} {
+        allow get: if isValidId(chatId)
+          && isValidId(messageId)
+          && isSignedIn()
+          && existing().ownerId == request.auth.uid
+          && ownsChat(chatId);
+        allow list: if isSignedIn()
+          && existing().ownerId == request.auth.uid
+          && ownsChat(chatId);
+        allow create: if isVerifiedUser()
+          && isValidId(chatId)
+          && isValidId(messageId)
+          && isValidChatMessage(incoming())
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && ownsChat(chatId);
+        allow update: if false;
+        allow delete: if isVerifiedUser()
+          && isValidId(chatId)
+          && isValidId(messageId)
+          && existing().ownerId == request.auth.uid
+          && ownsChat(chatId);
+      }
+    }
+  }
+}

@@ -1,0 +1,530 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Portal Dashboard — IntakeFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="ffc4b679f7c6e77b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0B5ED6',
+        'primary-hover': '#094BB0',
+        'on-primary': '#FFFFFF',
+        'primary-tint': '#EEF4FF',
+        'on-primary-tint': '#0B5ED6',
+        'surface': '#F9FAFB',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#F3F4F6',
+        'on-surface': '#111827',
+        'on-surface-secondary': '#4B5563',
+        'on-surface-muted': '#6B7280',
+        'on-surface-placeholder': '#9CA3AF',
+        'outline': '#E5E7EB',
+        'outline-strong': '#D1D5DB',
+        'status-new-bg': '#EFF6FF',
+        'status-new-text': '#1D4ED8',
+        'status-progress-bg': '#FFFBEB',
+        'status-progress-text': '#B45309',
+        'status-review-bg': '#F5F3FF',
+        'status-review-text': '#6D28D9',
+        'status-done-bg': '#ECFDF5',
+        'status-done-text': '#047857',
+        'status-urgent-bg': '#FEF2F2',
+        'status-urgent-text': '#B91C1C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex bg-surface">
+
+    <!-- Left Sidebar -->
+    <aside class="w-60 shrink-0 min-h-screen bg-surface-card border-r border-outline flex flex-col justify-between p-4">
+      <div class="flex flex-col gap-6">
+        <!-- Brand / Agency Logo Placeholder -->
+        <div class="flex items-center gap-2.5 px-2 py-1">
+          <div class="w-8 h-8 rounded bg-primary flex items-center justify-center text-on-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">layers</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface leading-none">IntakeFlow</span>
+            <span data-design-text-token="caption" class="text-caption text-on-surface-muted mt-0.5">Vanguard Studio</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary" class="flex flex-col gap-1">
+          <a href="../client-portal-dashboard/ClientPortalDashboard.html" aria-current="page" class="flex items-center gap-2.5 px-3 py-2 rounded bg-primary-tint text-on-primary-tint font-label text-label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Dashboard</span>
+          </a>
+          <a href="../smart-request-intake/SmartRequestIntakeForm.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
+            <span data-design-text-token="label-md">New Request</span>
+          </a>
+          <a href="../request-detail-activity/RequestDetailActivityView.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">assignment</span>
+            <span data-design-text-token="label-md">Request Detail</span>
+          </a>
+          <a href="../agency-owner-triage/AgencyOwnerTriageBoard.html" class="flex items-center gap-2.5 px-3 py-2 rounded text-on-surface-secondary hover:bg-surface-subtle hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_kanban</span>
+            <span data-design-text-token="label-md">Triage Board</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Workspace Switcher & Client Profile -->
+      <div class="flex flex-col gap-3 pt-4 border-t border-outline">
+        <div class="bg-surface-subtle p-1 rounded grid grid-cols-2 gap-1" role="group" aria-label="Portal view mode">
+          <a href="../client-portal-dashboard/ClientPortalDashboard.html" class="text-center py-1.5 px-2 rounded-sm bg-surface-card text-on-surface font-label text-label-sm shadow-sm">
+            <span data-design-text-token="label-sm">Client View</span>
+          </a>
+          <a href="../agency-owner-triage/AgencyOwnerTriageBoard.html" class="text-center py-1.5 px-2 rounded-sm text-on-surface-secondary hover:text-on-surface font-label text-label-sm transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm">Agency View</span>
+          </a>
+        </div>
+
+        <div class="flex items-center gap-2.5 px-2 py-1.5">
+          <div class="w-8 h-8 rounded-full bg-primary-tint text-on-primary-tint flex items-center justify-center font-label text-label-sm shrink-0">
+            <span data-design-text-token="label-sm">EV</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Elena Vance</span>
+            <span data-design-text-token="caption" class="text-caption text-on-surface-muted truncate">Acme Corp · Retainer</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="h-16 bg-surface-card border-b border-outline px-8 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Client Portal</h1>
+          <span class="text-outline-strong">/</span>
+          <span data-design-text-token="body-md" class="text-body-md text-on-surface-secondary">Acme Corp Workspace</span>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <!-- COMPONENT: button-with-icon -->
+          <a href="../smart-request-intake/SmartRequestIntakeForm.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-hover transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-md">Submit New Request</span>
+          </a>
+
+          <div class="w-8 h-8 rounded-full bg-surface-subtle border border-outline flex items-center justify-center font-label text-label-sm text-on-surface" title="Elena Vance">
+            <span data-design-text-token="label-sm">EV</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Workspace Body -->
+      <main class="flex-1 p-8 max-w-[1200px] w-full mx-auto flex flex-col gap-8">
+
+        <!-- 3 KPI Summary Cards -->
+        <section aria-label="Request summary" class="grid grid-cols-3 gap-6 items-stretch">
+          <!-- COMPONENT: card-elevated -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-card border border-outline rounded-md p-5 shadow-sm flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-secondary">Active Requests</h2>
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">pending_actions</span>
+            </header>
+            <div>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">6</p>
+              <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-muted mt-1">3 in progress, 1 new intake</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-card border border-outline rounded-md p-5 shadow-sm flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-secondary">Awaiting My Review</h2>
+              <span class="material-symbols-outlined text-[18px] text-status-review-text" aria-hidden="true">rate_review</span>
+            </header>
+            <div>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">2</p>
+              <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-muted mt-1">Deliverables ready for sign-off</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-card border border-outline rounded-md p-5 shadow-sm flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-secondary">Completed This Month</h2>
+              <span class="material-symbols-outlined text-[18px] text-status-done-text" aria-hidden="true">check_circle</span>
+            </header>
+            <div>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">14</p>
+              <p data-design-text-token="body-sm" class="text-body-sm text-on-surface-muted mt-1">Avg. 38h turnaround time</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Active Requests Section with Filter Tabs & Table -->
+        <section aria-label="Active requests" class="flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <!-- COMPONENT: tabs-horizontal -->
+            <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="w-full">
+              <div role="tablist" aria-label="Filter requests by status" class="flex items-center gap-6 border-b border-outline">
+                <button role="tab" data-filter="all" aria-selected="true" class="filter-tab pb-3 border-b-2 border-primary text-primary font-label text-label-md inline-flex items-center gap-2 transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-md">All</span>
+                  <span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded-full bg-primary-tint text-on-primary-tint text-label-sm tabular-nums">6</span>
+                </button>
+                <button role="tab" data-filter="progress" aria-selected="false" class="filter-tab pb-3 border-b-2 border-transparent text-on-surface-secondary hover:text-on-surface font-label text-label-md inline-flex items-center gap-2 transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-md">In Progress</span>
+                  <span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded-full bg-surface-subtle text-on-surface-secondary text-label-sm tabular-nums">2</span>
+                </button>
+                <button role="tab" data-filter="review" aria-selected="false" class="filter-tab pb-3 border-b-2 border-transparent text-on-surface-secondary hover:text-on-surface font-label text-label-md inline-flex items-center gap-2 transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-md">Review Needed</span>
+                  <span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded-full bg-surface-subtle text-on-surface-secondary text-label-sm tabular-nums">2</span>
+                </button>
+                <button role="tab" data-filter="done" aria-selected="false" class="filter-tab pb-3 border-b-2 border-transparent text-on-surface-secondary hover:text-on-surface font-label text-label-md inline-flex items-center gap-2 transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-md">Completed</span>
+                  <span data-design-text-token="label-sm" class="px-1.5 py-0.5 rounded-full bg-surface-subtle text-on-surface-secondary text-label-sm tabular-nums">1</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- COMPONENT: table-standard -->
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-surface-card border border-outline rounded-md overflow-hidden shadow-sm">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline bg-surface">
+                  <th scope="col" class="py-3 px-4 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">
+                    <span data-design-text-token="label-sm">Request Title</span>
+                  </th>
+                  <th scope="col" class="py-3 px-4 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">
+                    <span data-design-text-token="label-sm">Category</span>
+                  </th>
+                  <th scope="col" class="py-3 px-4 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">
+                    <span data-design-text-token="label-sm">Priority</span>
+                  </th>
+                  <th scope="col" class="py-3 px-4 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">
+                    <span data-design-text-token="label-sm">Status</span>
+                  </th>
+                  <th scope="col" class="py-3 px-4 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">
+                    <span data-design-text-token="label-sm">Assignee</span>
+                  </th>
+                  <th scope="col" class="py-3 px-4 font-label text-label-sm text-on-surface-muted uppercase tracking-wider">
+                    <span data-design-text-token="label-sm">Last Updated</span>
+                  </th>
+                  <th scope="col" class="py-3 px-4 text-right font-label text-label-sm text-on-surface-muted">
+                    <span class="sr-only" data-design-text-token="label-sm">View Details</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="requests-tbody" class="divide-y divide-outline">
+                <!-- Row 1: Review Needed -->
+                <tr data-status="review" class="request-row hover:bg-surface transition-colors duration-state-change ease-state-change">
+                  <td class="py-3.5 px-4">
+                    <a href="../request-detail-activity/RequestDetailActivityView.html" class="flex flex-col gap-0.5 group">
+                      <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface group-hover:text-primary transition-colors">Checkout Flow &amp; Pricing Page Redesign</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted">REQ-1042</span>
+                    </a>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded bg-surface-subtle text-on-surface-secondary font-label text-label-sm">Design</span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <div class="inline-flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-status-urgent-text" aria-hidden="true"></span>
+                      <span data-design-text-token="body-sm" class="text-body-sm text-on-surface">Urgent</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded-full bg-status-review-bg text-status-review-text font-label text-label-sm">Review Needed</span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-full bg-primary-tint text-on-primary-tint flex items-center justify-center font-label text-caption">MR</span>
+                      <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-secondary">Marcus R.</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-muted tabular-nums">Dec 24, 2026</span>
+                  </td>
+                  <td class="py-3.5 px-4 text-right">
+                    <a href="../request-detail-activity/RequestDetailActivityView.html" aria-label="View details for Checkout Flow &amp; Pricing Page Redesign" class="inline-flex items-center gap-1 text-label-sm font-label text-on-surface-secondary hover:text-primary">
+                      <span data-design-text-token="label-sm">View Details</span>
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- Row 2: In Progress -->
+                <tr data-status="progress" class="request-row hover:bg-surface transition-colors duration-state-change ease-state-change">
+                  <td class="py-3.5 px-4">
+                    <a href="../request-detail-activity/RequestDetailActivityView.html" class="flex flex-col gap-0.5 group">
+                      <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface group-hover:text-primary transition-colors">Stripe Billing Webhook Integration</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted">REQ-1041</span>
+                    </a>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded bg-surface-subtle text-on-surface-secondary font-label text-label-sm">Dev</span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <div class="inline-flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+                      <span data-design-text-token="body-sm" class="text-body-sm text-on-surface">Normal</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded-full bg-status-progress-bg text-status-progress-text font-label text-label-sm">In Progress</span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-full bg-status-new-bg text-status-new-text flex items-center justify-center font-label text-caption">DL</span>
+                      <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-secondary">Devon L.</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-muted tabular-nums">Dec 23, 2026</span>
+                  </td>
+                  <td class="py-3.5 px-4 text-right">
+                    <a href="../request-detail-activity/RequestDetailActivityView.html" aria-label="View details for Stripe Billing Webhook Integration" class="inline-flex items-center gap-1 text-label-sm font-label text-on-surface-secondary hover:text-primary">
+                      <span data-design-text-token="label-sm">View Details</span>
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- Row 3: Review Needed -->
+                <tr data-status="review" class="request-row hover:bg-surface transition-colors duration-state-change ease-state-change">
+                  <td class="py-3.5 px-4">
+                    <a href="../request-detail-activity/RequestDetailActivityView.html" class="flex flex-col gap-0.5 group">
+                      <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface group-hover:text-primary transition-colors">Q1 Enterprise Positioning Messaging</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted">REQ-1039</span>
+                    </a>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded bg-surface-subtle text-on-surface-secondary font-label text-label-sm">Strategy</span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <div class="inline-flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+                      <span data-design-text-token="body-sm" class="text-body-sm text-on-surface">Normal</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded-full bg-status-review-bg text-status-review-text font-label text-label-sm">Review Needed</span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-full bg-status-review-bg text-status-review-text flex items-center justify-center font-label text-caption">SK</span>
+                      <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-secondary">Sora K.</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-muted tabular-nums">Dec 22, 2026</span>
+                  </td>
+                  <td class="py-3.5 px-4 text-right">
+                    <a href="../request-detail-activity/RequestDetailActivityView.html" aria-label="View details for Q1 Enterprise Positioning Messaging" class="inline-flex items-center gap-1 text-label-sm font-label text-on-surface-secondary hover:text-primary">
+                      <span data-design-text-token="label-sm">View Details</span>
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- Row 4: New -->
+                <tr data-status="new" class="request-row hover:bg-surface transition-colors duration-state-change ease-state-change">
+                  <td class="py-3.5 px-4">
+                    <a href="../request-detail-activity/RequestDetailActivityView.html" class="flex flex-col gap-0.5 group">
+                      <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface group-hover:text-primary transition-colors">SSO SAML Role Mapping Fix</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted">REQ-1043</span>
+                    </a>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded bg-surface-subtle text-on-surface-secondary font-label text-label-sm">Dev</span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <div class="inline-flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-status-urgent-text" aria-hidden="true"></span>
+                      <span data-design-text-token="body-sm" class="text-body-sm text-on-surface">Urgent</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded-full bg-status-new-bg text-status-new-text font-label text-label-sm">New</span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-full bg-surface-subtle text-on-surface-secondary flex items-center justify-center font-label text-caption">—</span>
+                      <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-muted">Triaging</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-muted tabular-nums">Dec 25, 2026</span>
+                  </td>
+                  <td class="py-3.5 px-4 text-right">
+                    <a href="../request-detail-activity/RequestDetailActivityView.html" aria-label="View details for SSO SAML Role Mapping Fix" class="inline-flex items-center gap-1 text-label-sm font-label text-on-surface-secondary hover:text-primary">
+                      <span data-design-text-token="label-sm">View Details</span>
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- Row 5: In Progress -->
+                <tr data-status="progress" class="request-row hover:bg-surface transition-colors duration-state-change ease-state-change">
+                  <td class="py-3.5 px-4">
+                    <a href="../request-detail-activity/RequestDetailActivityView.html" class="flex flex-col gap-0.5 group">
+                      <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface group-hover:text-primary transition-colors">Onboarding Checklist Empty States</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted">REQ-1037</span>
+                    </a>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded bg-surface-subtle text-on-surface-secondary font-label text-label-sm">Design</span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <div class="inline-flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-on-surface-muted" aria-hidden="true"></span>
+                      <span data-design-text-token="body-sm" class="text-body-sm text-on-surface">Low</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded-full bg-status-progress-bg text-status-progress-text font-label text-label-sm">In Progress</span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-full bg-primary-tint text-on-primary-tint flex items-center justify-center font-label text-caption">MR</span>
+                      <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-secondary">Marcus R.</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-muted tabular-nums">Dec 20, 2026</span>
+                  </td>
+                  <td class="py-3.5 px-4 text-right">
+                    <a href="../request-detail-activity/RequestDetailActivityView.html" aria-label="View details for Onboarding Checklist Empty States" class="inline-flex items-center gap-1 text-label-sm font-label text-on-surface-secondary hover:text-primary">
+                      <span data-design-text-token="label-sm">View Details</span>
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- Row 6: Completed -->
+                <tr data-status="done" class="request-row hover:bg-surface transition-colors duration-state-change ease-state-change">
+                  <td class="py-3.5 px-4">
+                    <a href="../request-detail-activity/RequestDetailActivityView.html" class="flex flex-col gap-0.5 group">
+                      <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface group-hover:text-primary transition-colors">Analytics Export CSV Endpoint</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted">REQ-1034</span>
+                    </a>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded bg-surface-subtle text-on-surface-secondary font-label text-label-sm">Dev</span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <div class="inline-flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+                      <span data-design-text-token="body-sm" class="text-body-sm text-on-surface">Normal</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded-full bg-status-done-bg text-status-done-text font-label text-label-sm">Completed</span>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-full bg-status-new-bg text-status-new-text flex items-center justify-center font-label text-caption">DL</span>
+                      <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-secondary">Devon L.</span>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-4">
+                    <span data-design-text-token="body-sm" class="text-body-sm text-on-surface-muted tabular-nums">Dec 18, 2026</span>
+                  </td>
+                  <td class="py-3.5 px-4 text-right">
+                    <a href="../request-detail-activity/RequestDetailActivityView.html" aria-label="View details for Analytics Export CSV Endpoint" class="inline-flex items-center gap-1 text-label-sm font-label text-on-surface-secondary hover:text-primary">
+                      <span data-design-text-token="label-sm">View Details</span>
+                      <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                    </a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('.filter-tab');
+      const rows = document.querySelectorAll('.request-row');
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const filter = tab.getAttribute('data-filter');
+          tabs.forEach((t) => {
+            const active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.classList.toggle('border-primary', active);
+            t.classList.toggle('text-primary', active);
+            t.classList.toggle('border-transparent', !active);
+            t.classList.toggle('text-on-surface-secondary', !active);
+          });
+          rows.forEach((row) => {
+            const status = row.getAttribute('data-status');
+            row.hidden = filter !== 'all' && status !== filter;
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,493 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Marker document granting Super Admin agency privileges across all client companies.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "addedBy", "createdAt"]
+    },
+    "Company": {
+      "title": "Company",
+      "description": "Client company workspace isolating requests, activity, and team members.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "plan": {
+          "type": "string",
+          "enum": ["Retainer", "Growth", "Enterprise", "Trial"]
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "inviteCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "plan", "ownerId", "inviteCode", "createdAt", "updatedAt"]
+    },
+    "CompanyMember": {
+      "title": "CompanyMember",
+      "description": "Membership record inside /companies/{companyId}/members/{uid}.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "companyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "member"]
+        },
+        "inviteCode": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "companyId", "displayName", "role", "joinedAt"]
+    },
+    "CompanyInvite": {
+      "title": "CompanyInvite",
+      "description": "Exact-match invite lookup document allowing invited coworkers to join a company workspace without listing all companies.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "companyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "companyName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["code", "companyId", "companyName", "createdBy", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile doc storing PII and active company workspace binding.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "companyId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "companyName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "companyRole": {
+          "type": "string",
+          "enum": ["owner", "member"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "PortalRequest": {
+      "title": "PortalRequest",
+      "description": "Client request scoped to a company workspace and managed by company members or agency Super Admins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "companyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "companyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Design", "Dev", "Strategy", "Ops"]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["low", "normal", "urgent"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "progress", "review", "done"]
+        },
+        "assigneeId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "updatedLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "estimatedHours": {
+          "type": "number"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "deliverables": {
+          "type": "array"
+        },
+        "links": {
+          "type": "array"
+        },
+        "attachments": {
+          "type": "array"
+        },
+        "activityCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
+        "companyName",
+        "ownerId",
+        "title",
+        "category",
+        "priority",
+        "status",
+        "createdLabel",
+        "updatedLabel",
+        "dueDate",
+        "estimatedHours",
+        "summary",
+        "deliverables",
+        "links",
+        "attachments",
+        "activityCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActivityEntry": {
+      "title": "ActivityEntry",
+      "description": "Threaded activity log item or comment under a company-scoped PortalRequest.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "companyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "authorInitials": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4
+        },
+        "authorRole": {
+          "type": "string",
+          "enum": ["Client", "Agency", "System"]
+        },
+        "avatarTone": {
+          "type": "string",
+          "enum": ["primary", "new", "review", "done", "subtle"]
+        },
+        "timestampLabel": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "type": {
+          "type": "string",
+          "enum": ["comment", "status", "approval", "revision", "created", "assignment"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorId",
+        "ownerId",
+        "companyId",
+        "authorName",
+        "authorInitials",
+        "authorRole",
+        "avatarTone",
+        "timestampLabel",
+        "type",
+        "message",
+        "createdAt"
+      ]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "Private Gemini multi-turn conversation thread scoped strictly to a single user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "rolePreset": {
+          "type": "string",
+          "enum": ["strategist", "triage", "comms"]
+        },
+        "model": {
+          "type": "string",
+          "enum": ["gemini-helium", "gemini-3.5-flash-lite"]
+        },
+        "messageCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "rolePreset",
+        "model",
+        "messageCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Ordered message inside a private Gemini multi-turn ChatThread.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000
+        },
+        "model": {
+          "type": "string",
+          "enum": ["gemini-helium", "gemini-3.5-flash-lite"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "role", "content", "model", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "AdminRecord" },
+      "description": "Super Admin role markers granting agency-wide access across all companies."
+    },
+    "/companies/{companyId}": {
+      "schema": { "$ref": "Company" },
+      "description": "Client company workspaces."
+    },
+    "/companies/{companyId}/members/{uid}": {
+      "schema": { "$ref": "CompanyMember" },
+      "description": "Subcollection of users belonging to a company workspace."
+    },
+    "/companyInvites/{inviteCode}": {
+      "schema": { "$ref": "CompanyInvite" },
+      "description": "Non-listable exact-lookup invite codes allowing coworkers to join a company workspace."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Private authenticated user profile document."
+    },
+    "/requests/{requestId}": {
+      "schema": { "$ref": "PortalRequest" },
+      "description": "Client portal requests scoped to a companyId."
+    },
+    "/requests/{requestId}/activity/{activityId}": {
+      "schema": { "$ref": "ActivityEntry" },
+      "description": "Activity log and comments belonging to a parent company request."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "ChatThread" },
+      "description": "Personal Gemini multi-turn chat threads."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "ChatMessage" },
+      "description": "Ordered user and assistant messages inside a personal chat thread."
+    }
+  }
+}

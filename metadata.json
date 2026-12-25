@@ -1,0 +1,6 @@
+{
+  "name": "IntakeFlow",
+  "description": "Client portal and agency request triage dashboard for Vanguard Studio and Acme Corp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
